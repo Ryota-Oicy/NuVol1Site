@@ -220,7 +220,7 @@ const BATTLES: Record<
 const NOTES_LIST = [
   {
     label: "ADMISSION",
-    body: "Adv. ¥2,000 (事前決済)\nDoor. ¥2,500 (当日支払)\nStudents ¥1,500\n+ One Drink ¥500",
+    body: "¥2,000 (事前決済)\nStudents ¥1,500\n+ One Drink ¥500",
   },
   {
     label: "FOOD & DRINK",
@@ -937,7 +937,7 @@ const Page1 = memo(function Page1({
                   textTransform: "uppercase",
                 }}
               >
-                Price (Adv.)
+                Price
               </span>
               <span
                 style={{
@@ -960,8 +960,6 @@ const Page1 = memo(function Page1({
                   color: "rgba(214,230,242,0.72)",
                 }}
               >
-                *Door. ¥2,500
-                <br />
                 *Students. ¥1,500
                 <br />
                 &nbsp;+One Drink ¥500
