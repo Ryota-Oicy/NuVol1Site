@@ -111,7 +111,7 @@ const TIMETABLE: {
   },
   { time: "18:45", name: "DJ TIME", role: "-" },
   {
-    time: "19:00",
+    time: "19:15",
     name: "2nd Showcases / All Genre Battle",
     role: "-",
     subs: {
@@ -122,9 +122,9 @@ const TIMETABLE: {
       ],
     },
   },
-  { time: "19:35", name: "DJ TIME", role: "-" },
+  { time: "19:50", name: "DJ TIME", role: "-" },
   {
-    time: "20:00",
+    time: "20:15",
     name: "3rd Showcases / Final Battle",
     role: "-",
     subs: {
@@ -135,7 +135,7 @@ const TIMETABLE: {
       ],
     },
   },
-  { time: "20:50", name: "DJ TIME", role: "-" },
+  { time: "21:00", name: "DJ TIME", role: "-" },
   { time: "21:30", name: "CLOSE", role: "-" },
 ];
 
