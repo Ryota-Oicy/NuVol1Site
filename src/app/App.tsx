@@ -220,7 +220,7 @@ const BATTLES: Record<
 const NOTES_LIST = [
   {
     label: "ADMISSION",
-    body: "¥2,000 (事前決済)\nStudents ¥1,500\n+ One Drink ¥500",
+    body: "¥2,000\nStudents ¥1,500\n+ One Drink ¥500",
   },
   {
     label: "FOOD & DRINK",
