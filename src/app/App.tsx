@@ -1228,23 +1228,27 @@ const Page2 = memo(function Page2({
                     gap: 3,
                   }}
                 >
-                  <div
-                    style={{
-                      height: 20,
-                      display: "flex",
-                      alignItems: "center",
-                      fontFamily: COND,
-                      fontWeight: active ? 700 : 500,
-                      fontSize: active ? 16 : 15,
-                      color: active
-                        ? FG
-                        : "rgba(214,230,242,0.55)",
-                      letterSpacing: "-0.01em",
-                      lineHeight: 1,
-                    }}
-                  >
-                    {slot.name}
-                  </div>
+                  {/* 「/」区切りで1行ずつ。時刻と●は塊ごとに1つ（1行目の高さ20pxにそろえる） */}
+                  {slot.name.split("/").map((line, j) => (
+                    <div
+                      key={j}
+                      style={{
+                        height: 20,
+                        display: "flex",
+                        alignItems: "center",
+                        fontFamily: COND,
+                        fontWeight: active ? 700 : 500,
+                        fontSize: active ? 16 : 15,
+                        color: active
+                          ? FG
+                          : "rgba(214,230,242,0.55)",
+                        letterSpacing: "-0.01em",
+                        lineHeight: 1,
+                      }}
+                    >
+                      {line.trim()}
+                    </div>
+                  ))}
                   {slot.role && slot.role !== "-" && (
                     <div
                       style={{
