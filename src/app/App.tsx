@@ -240,7 +240,7 @@ const NOTES_LIST = [
   },
   {
     label: "CONTACT",
-    body: "Instagram: @sryota14",
+    body: "Event Instagram: @nu_event\nOrganizer Instagram: @sryota14",
   },
 ];
 
