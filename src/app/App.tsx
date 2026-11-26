@@ -89,24 +89,51 @@ const CORNERS: [number, number, number, number][] = [
 
 const EVENT_DATE = new Date(2026, 10, 28);
 
-const TIMETABLE = [
+// name は「/」で区切って1行ずつ表示。subs は行の名前ごとに、その下へ小さく並べる項目（ショー名など）
+const TIMETABLE: {
+  time: string;
+  name: string;
+  role: string;
+  subs?: Record<string, string[]>;
+}[] = [
   { time: "17:30", name: "DOORS OPEN", role: "" },
   {
     time: "18:00",
     name: "Explanation / 1st Showcases / Breakin' Battle",
     role: "-",
+    subs: {
+      "1st Showcases": [
+        "北見JapanCrew",
+        "SOUL'd OUT",
+        "株式会社忖度ﾏｼﾏｼ",
+      ],
+    },
   },
   { time: "18:45", name: "DJ TIME", role: "-" },
   {
     time: "19:00",
     name: "2nd Showcases / All Genre Battle",
     role: "-",
+    subs: {
+      "2nd Showcases": [
+        "MONACA SQUAD",
+        'THREE"P"CREW × BIOiLET',
+        "Otomodachi Collection V2",
+      ],
+    },
   },
   { time: "19:35", name: "DJ TIME", role: "-" },
   {
     time: "20:00",
     name: "3rd Showcases / Final Battle",
     role: "-",
+    subs: {
+      "3rd Showcases": [
+        "ボーカ酔ド",
+        "Nory's good",
+        "ザ・クラブマン",
+      ],
+    },
   },
   { time: "20:50", name: "DJ TIME", role: "-" },
   { time: "21:30", name: "CLOSE", role: "-" },
@@ -1229,26 +1256,56 @@ const Page2 = memo(function Page2({
                   }}
                 >
                   {/* 「/」区切りで1行ずつ。時刻と●は塊ごとに1つ（1行目の高さ20pxにそろえる） */}
-                  {slot.name.split("/").map((line, j) => (
-                    <div
-                      key={j}
-                      style={{
-                        height: 20,
-                        display: "flex",
-                        alignItems: "center",
-                        fontFamily: COND,
-                        fontWeight: active ? 700 : 500,
-                        fontSize: active ? 16 : 15,
-                        color: active
-                          ? FG
-                          : "rgba(214,230,242,0.55)",
-                        letterSpacing: "-0.01em",
-                        lineHeight: 1,
-                      }}
-                    >
-                      {line.trim()}
-                    </div>
-                  ))}
+                  {slot.name.split("/").map((raw, j) => {
+                    const line = raw.trim();
+                    return (
+                      <div
+                        key={j}
+                        style={{ display: "flex", flexDirection: "column" }}
+                      >
+                        <div
+                          style={{
+                            height: 20,
+                            display: "flex",
+                            alignItems: "center",
+                            fontFamily: COND,
+                            fontWeight: active ? 700 : 500,
+                            fontSize: active ? 16 : 15,
+                            color: active
+                              ? FG
+                              : "rgba(214,230,242,0.55)",
+                            letterSpacing: "-0.01em",
+                            lineHeight: 1,
+                          }}
+                        >
+                          {line}
+                        </div>
+                        {(slot.subs?.[line] ?? []).map((sub, k) => (
+                          <div
+                            key={k}
+                            style={{
+                              minHeight: 18,
+                              display: "flex",
+                              alignItems: "center",
+                              paddingLeft: 12,
+                              // 日本語のショー名があるので、英字と日本語の大きさがそろう書体にする（Barlow には日本語が無い）
+                              fontFamily:
+                                '"Hiragino Sans", "Yu Gothic UI", "Yu Gothic", Meiryo, "Noto Sans JP", sans-serif',
+                              fontWeight: 400,
+                              fontSize: 11,
+                              color: active
+                                ? "rgba(214,230,242,0.8)"
+                                : "rgba(214,230,242,0.4)",
+                              letterSpacing: "0",
+                              lineHeight: 1.2,
+                            }}
+                          >
+                            ・{sub}
+                          </div>
+                        ))}
+                      </div>
+                    );
+                  })}
                   {slot.role && slot.role !== "-" && (
                     <div
                       style={{
