@@ -1,3 +1,8 @@
 @import './fonts.css';
 @import './tailwind.css';
 @import './theme.css';
+
+/* 画面いっぱいの高さ。iPhone の Safari では 100vh がアドレスバーの分だけ見える範囲より高くなるため、
+   使えるブラウザでは 100dvh（実際に見えている高さ）を優先する。 */
+.nu-screen { height: 100vh; height: 100dvh; }
+.nu-screen-min { min-height: 100vh; min-height: 100dvh; }

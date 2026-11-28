@@ -256,14 +256,19 @@ const NOTES_LIST = [
 ];
 
 // ── Shared section base style ──────────────────────────────────────────────
+// 高さは CSS クラスで指定する（index.css の .nu-screen / .nu-screen-min）。
+// iPhone の Safari では 100vh がアドレスバーの分だけ見える範囲より高くなるため、100dvh を優先する。
 const SEC: React.CSSProperties = {
-  height: "100dvh",
-  minHeight: "100vh", // fallback for older browsers
   position: "relative",
   overflow: "hidden",
   background: BG,
   flexShrink: 0,
   scrollSnapAlign: "start",
+};
+const SEC_TALL: React.CSSProperties = {
+  ...SEC,
+  display: "flex",
+  flexDirection: "column",
 };
 
 // ── Page 1: Animated flyer ─────────────────────────────────────────────────
@@ -346,7 +351,7 @@ const Page1 = memo(function Page1({
   const priceShadowA = 0.38 + 0.28 * pricePulse;
 
   return (
-    <div ref={setRef} style={SEC}>
+    <div ref={setRef} className="nu-screen" style={SEC}>
       {/* SVG: scales via viewBox / preserveAspectRatio="meet" */}
       <svg
         style={{
@@ -1076,7 +1081,7 @@ const Page2 = memo(function Page2({
     return () => clearInterval(id);
   }, []);
   return (
-    <div ref={onRef} style={SEC}>
+    <div ref={onRef} className="nu-screen-min" style={SEC_TALL}>
       {/* Subtle static wave bg */}
       <svg
         style={{
@@ -1114,8 +1119,8 @@ const Page2 = memo(function Page2({
         style={{
           position: "relative",
           zIndex: 1,
-          height: "100%",
-          overflowY: "auto",
+          flex: 1,
+          width: "100%",
           display: "flex",
           flexDirection: "column",
           padding: "0 28px",
@@ -1438,9 +1443,8 @@ function BattleVotePage({
 
   return (
     <div
+      className="nu-screen"
       style={{
-        height: "100dvh",
-        minHeight: "100vh",
         background: BG,
         display: "flex",
         flexDirection: "column",
@@ -1787,7 +1791,7 @@ const Page3 = memo(function Page3({
   onEnterBattle: (key: BattleKey) => void;
 }) {
   return (
-    <div ref={onRef} style={SEC}>
+    <div ref={onRef} className="nu-screen" style={SEC}>
       <div
         className="page-inner"
         style={{
@@ -1954,12 +1958,13 @@ const Page4 = memo(function Page4({
   onRef: (el: HTMLDivElement | null) => void;
 }) {
   return (
-    <div ref={onRef} style={SEC}>
+    <div ref={onRef} className="nu-screen-min" style={SEC_TALL}>
       <div
         style={{
           position: "relative",
           zIndex: 1,
-          height: "100%",
+          flex: 1,
+          width: "100%",
           display: "flex",
           flexDirection: "column",
           padding: "0 28px",
@@ -2191,10 +2196,9 @@ export default function App() {
 
   return (
     <div
+      className="nu-screen"
       style={{
         width: "100vw",
-        height: "100dvh",
-        minHeight: "100vh",
         overflow: "hidden",
         background: BG,
       }}
@@ -2242,12 +2246,12 @@ export default function App() {
       {/* Scroll-snap container */}
       <div
         ref={scrollRef}
+        className="nu-screen"
         style={
           {
-            height: "100dvh",
-            minHeight: "100vh",
             overflowY: "scroll",
-            scrollSnapType: "y mandatory",
+            // 長いページ（TIMETABLE・NOTES）は途中でも止まれるよう、ページの区切りの近くでだけ吸い付く
+            scrollSnapType: "y proximity",
             overscrollBehavior: "contain",
             WebkitOverflowScrolling: "touch",
           } as React.CSSProperties
