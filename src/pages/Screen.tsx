@@ -2,6 +2,7 @@
 // 左：タイムテーブル（サイトの TIMETABLE と同じデータ。いまの時間帯が光り、時刻とともに自動で進む）
 // 右：上にサイトのトップの QR、下に DanceNow（App Store）の QR（public/qr-site.svg・public/qr-dancenow.svg）
 // キー操作（画面には出さない）：F = 全画面の切り替え
+// マウスの矢印は、動かしている間だけ出し、3秒止めると消える（映したときに矢印が残らないように）
 import { memo, useEffect, useState } from "react";
 
 export type ScreenSlot = {
@@ -26,7 +27,7 @@ const VW = 1600;
 const VH = 900;
 const WAVES = 15;
 const CTR = 7;
-const FOCAL_X = 1060; // 照準の円の横位置（タイムテーブルの右の空き〜QR の間）
+const FOCAL_X = 1030; // 照準の円の横位置（タイムテーブルの右の空き。QR にかからないよう左寄り）
 const WAVE_Y = 450; // 波の束の中心の高さ（2つの QR の間を通る）
 
 function waveParams(i: number, t: number) {
@@ -79,8 +80,8 @@ function Backdrop({ t }: { t: number }) {
         {/* タイムテーブルの文字の上では波を薄くする */}
         <linearGradient id="sc-fade" x1="0" y1="0" x2="1" y2="0">
           <stop offset="0" stopColor="#fff" stopOpacity="0.12" />
-          <stop offset="0.42" stopColor="#fff" stopOpacity="0.35" />
-          <stop offset="0.6" stopColor="#fff" stopOpacity="1" />
+          <stop offset="0.38" stopColor="#fff" stopOpacity="0.4" />
+          <stop offset="0.5" stopColor="#fff" stopOpacity="1" />
           <stop offset="1" stopColor="#fff" stopOpacity="1" />
         </linearGradient>
         <mask id="sc-mask"><rect width={VW} height={VH} fill="url(#sc-fade)" /></mask>
@@ -102,6 +103,7 @@ function Backdrop({ t }: { t: number }) {
             <path key={i} d={wavePath(i, t)} stroke={CYAN} strokeWidth={ctr ? 1.6 : near ? 1 : 0.6} opacity={op} filter={ctr ? "url(#sc-glow-sm)" : undefined} />
           );
         })}
+        <g className="sc-focal">
         <circle cx={FOCAL_X} cy={fy} r="96" stroke="rgba(109,228,245,0.16)" strokeWidth="1" strokeDasharray="5 13" />
         <circle cx={FOCAL_X} cy={fy} r="52" stroke={CYAN} strokeWidth="1.2" filter="url(#sc-glow-sm)" opacity="0.45" />
         <circle cx={FOCAL_X} cy={fy} r="8" fill={CYAN} opacity="0.6" filter="url(#sc-glow-lg)" />
@@ -109,6 +111,7 @@ function Backdrop({ t }: { t: number }) {
         {[[0, -1], [0, 1], [-1, 0], [1, 0]].map(([dx, dy], k) => (
           <line key={k} x1={FOCAL_X + dx * 60} y1={fy + dy * 60} x2={FOCAL_X + dx * 76} y2={fy + dy * 76} stroke="rgba(109,228,245,0.45)" strokeWidth="1" />
         ))}
+        </g>
       </g>
 
       {/* 左右の目盛り */}
@@ -159,6 +162,22 @@ export default function Screen({
   const [activeIdx, setActiveIdx] = useState(() => getActiveSlotIndex());
   const [now, setNow] = useState(() => new Date());
   const [t, setT] = useState(0);
+  const [idle, setIdle] = useState(false);
+
+  // マウスを3秒止めたら矢印を消す
+  useEffect(() => {
+    let timer = setTimeout(() => setIdle(true), 3000);
+    const onMove = () => {
+      setIdle(false);
+      clearTimeout(timer);
+      timer = setTimeout(() => setIdle(true), 3000);
+    };
+    window.addEventListener("mousemove", onMove);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("mousemove", onMove);
+    };
+  }, []);
 
   // 背景の動き（1ページ目と同じく約24コマ/秒）
   useEffect(() => {
@@ -201,7 +220,7 @@ export default function Screen({
   }, []);
 
   return (
-    <div className="sc-root">
+    <div className={`sc-root${idle ? " is-idle" : ""}`}>
       <style>{css}</style>
       <Backdrop t={t} />
       <Grain />
@@ -288,7 +307,8 @@ export default function Screen({
 // 大きさは画面の高さ（vh）を基準にして、どのプロジェクターでも同じ割合で収まるようにする
 const css = `
   .sc-root { position: relative; width: 100vw; height: 100vh; height: 100dvh; overflow: hidden; background: ${BG}; color: ${FG};
-    display: flex; font-family: ${MONO}; cursor: none; }
+    display: flex; font-family: ${MONO}; }
+  .sc-root.is-idle, .sc-root.is-idle * { cursor: none; }
   .sc-svg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
 
   .sc-logo { position: absolute; right: 2vw; bottom: 6.5vh; text-align: right; pointer-events: none; }
@@ -304,6 +324,8 @@ const css = `
   @keyframes scNuMid { 0%,100% { opacity: 0.1; } 50% { opacity: 0.22; } }
   /* 横幅が足りない画面（4:3 など）では、タイムテーブルと重ならないようロゴを出さない */
   @media (max-aspect-ratio: 16/10) { .sc-logo { display: none; } }
+  /* 16:10 より縦長の画面では照準の円がタイムテーブルの文字にかかるため出さない */
+  @media (max-aspect-ratio: 16/10) { .sc-focal { display: none; } }
   .sc-corner { position: absolute; width: 3.7vh; height: 3.7vh; border: 0 solid rgba(109,228,245,0.4); }
   .sc-tl { left: 3.3vh; top: 3.3vh; border-left-width: 2px; border-top-width: 2px; }
   .sc-tr { right: 3.3vh; top: 3.3vh; border-right-width: 2px; border-top-width: 2px; }
