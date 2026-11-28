@@ -1,5 +1,6 @@
 import { memo, useEffect, useRef, useState } from "react";
 import VoteResults from "../pages/VoteResults";
+import Screen from "../pages/Screen";
 
 // ── Cookie helpers ─────────────────────────────────────────────────────────
 function getCookie(name: string): string | null {
@@ -2084,6 +2085,10 @@ export default function App() {
 
   if (path === "/VoteResults") {
     return <VoteResults />;
+  }
+  // 会場のプロジェクター用（タイムテーブルと QR）
+  if (path === "/Screen") {
+    return <Screen timetable={TIMETABLE} getActiveSlotIndex={getActiveSlotIndex} />;
   }
 //メインページ 
   useEffect(() => {

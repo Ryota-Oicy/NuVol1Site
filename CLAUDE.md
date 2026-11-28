@@ -33,7 +33,7 @@
 - リポジトリは公開。個人のメールアドレスを書かない（コミットは GitHub の noreply アドレス）。
 
 ## コードの地図
-- `src/main.tsx` 入口 → `src/app/App.tsx`（ページ本体。約63KB。パスが `/VoteResults` なら結果画面を出す）、`src/pages/VoteResults.tsx`（`/VoteResults?battle=<key>` の結果画面）
+- `src/main.tsx` 入口 → `src/app/App.tsx`（ページ本体。約63KB。パスが `/VoteResults` なら結果画面、`/Screen` なら会場のプロジェクター用画面を出す）、`src/pages/VoteResults.tsx`（`/VoteResults?battle=<key>` の結果画面）、`src/pages/Screen.tsx`（`/Screen`：左にタイムテーブル（App.tsx の TIMETABLE と時刻の判定をそのまま使う）、右にサイトと DanceNow の QR（`public/qr-site.svg`・`public/qr-dancenow.svg`）。F で全画面。2026-11-28 追加）
 - バトルのキー：`breakin`・`allgenre`・`final`（`App.tsx` の `BATTLES`。出場者は「番号. 名前」。breakin 7人・allgenre 8人は 2026-11-28 に実際の出場者名を入れた、final は仮の BATTLER A〜H の8人（2026-11-28 運営者の指示。確定したら人数と名前を変える。仮の名前への票は確定後に消す）。投票画面の名前は大文字に変えずそのまま出す）
 - `api/votes.ts`（POST：投票の登録）、`api/vote-results.ts`（GET：`?battle=<key>` の集計）
 - `src/styles/`：`index.css` → `fonts.css`・`tailwind.css`（`tw-animate-css` を読み込む。消さない）・`theme.css`
