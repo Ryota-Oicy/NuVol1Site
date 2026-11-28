@@ -220,6 +220,10 @@ const BATTLES: Record<
       "BATTLER B",
       "BATTLER C",
       "BATTLER D",
+      "BATTLER E",
+      "BATTLER F",
+      "BATTLER G",
+      "BATTLER H",
     ],
   },
 };
