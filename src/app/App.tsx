@@ -192,7 +192,7 @@ const BATTLES: Record<
       "3. shu-hey",
       "4. たご",
       "5. SHICOLSKI",
-      "6. MUu",
+      "6. 手首大冷却110日目",
       "7. ANDUSK",
     ],
   },
