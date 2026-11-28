@@ -187,10 +187,13 @@ const BATTLES: Record<
     subtitle: "B-Boys / B-Girls",
     desc: "Who do you think won the Breakin' Battle?",
     battlers: [
-      "BATTLER A",
-      "BATTLER B",
-      "BATTLER C",
-      "BATTLER D",
+      "1. Onzo-shi",
+      "2. がんぐぅ",
+      "3. shu-hey",
+      "4. たご",
+      "5. SHICOLSKI",
+      "6. MUu",
+      "7. ANDUSK",
     ],
   },
   allgenre: {
@@ -198,10 +201,14 @@ const BATTLES: Record<
     subtitle: "All Dancers",
     desc: "Who do you think won the All Genre Battle?",
     battlers: [
-      "BATTLER A",
-      "BATTLER B",
-      "BATTLER C",
-      "BATTLER D",
+      "1. 自己破産",
+      "2. ぶちこ",
+      "3. Nob",
+      "4. ひびき",
+      "5. ヘルシーボーン",
+      "6. とんとん",
+      "7. うえぴー",
+      "8. morumot",
     ],
   },
   final: {
@@ -1641,7 +1648,6 @@ function BattleVotePage({
                     color: isSel
                       ? CYAN
                       : "rgba(214,230,242,0.65)",
-                    textTransform: "uppercase",
                   }}
                 >
                   {name}
