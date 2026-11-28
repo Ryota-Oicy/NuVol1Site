@@ -2255,8 +2255,8 @@ export default function App() {
         style={
           {
             overflowY: "scroll",
-            // 長いページ（TIMETABLE・NOTES）は途中でも止まれるよう、ページの区切りの近くでだけ吸い付く
-            scrollSnapType: "y proximity",
+            // 1回のスクロールで次のページへ切り替わる。画面より長いページ（TIMETABLE・NOTES）は、ページの中を下まで送れてから次へ進む
+            scrollSnapType: "y mandatory",
             overscrollBehavior: "contain",
             WebkitOverflowScrolling: "touch",
           } as React.CSSProperties
