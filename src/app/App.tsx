@@ -111,7 +111,7 @@ const TIMETABLE: {
   },
   { time: "18:45", name: "DJ TIME", role: "-" },
   {
-    time: "19:15",
+    time: "19:20",
     name: "2nd Showcases / All Genre Battle",
     role: "-",
     subs: {
@@ -125,7 +125,7 @@ const TIMETABLE: {
   { time: "19:50", name: "DJ TIME", role: "-" },
   {
     time: "20:15",
-    name: "3rd Showcases / Final Battle",
+    name: "3rd Showcases / Special Judge Move / Final Battle",
     role: "-",
     subs: {
       "3rd Showcases": [
@@ -224,7 +224,7 @@ const NOTES_LIST = [
   },
   {
     label: "FOOD & DRINK",
-    body: "ワンドリンク用の缶以外、すべて無料！\nビールサーバーも無料！持ち込みOK！\n※においの強いものはお控えください",
+    body: "ドリンク1缶¥500で販売中\n缶以外すべて無料！\nビールサーバーも無料！持ち込みOK！\n※においの強いものはお控えください",
   },
   {
     label: "PROHIBITED ACRIONS",

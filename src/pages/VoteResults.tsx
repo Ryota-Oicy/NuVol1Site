@@ -1,7 +1,8 @@
 // 投票結果の発表画面（/VoteResults?battle=<key>）
 // イベント会場でプロジェクター（横長 16:9）に映してみんなで見る前提。
-// 開くと自動で「タイトル → 3位 → 2位 → 1位 → 表彰台」と進む。票数は出さず順位だけを見せる。
-// キー操作（会場の PC 用・画面には出さない）：F = 全画面の切り替え、R = 最初からやり直す（結果も取り直す）
+// 開くと待ち画面（バトル名と「結果発表」ボタン）で止まる。ボタンを押すとその時点の結果を取り、
+// 「タイトル → 3位 → 2位 → 1位 → 表彰台」と自動で進む。票数は出さず順位だけを見せる。
+// キー操作（会場の PC 用・画面には出さない）：F = 全画面の切り替え、R = 待ち画面に戻る（もう一度ボタンで結果を取り直して発表）
 // リハーサル用：URL に &demo を付けると、データベースを使わずに見本のデータで流れる（例 /VoteResults?battle=final&demo）
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
@@ -52,6 +53,7 @@ const RANK_META: Record<number, { label: string; short: string; color: string; g
 };
 
 type Stage =
+  | { kind: "standby" } // 待ち画面（ボタンを押すまで）
   | { kind: "loading" }
   | { kind: "error" }
   | { kind: "empty" }
@@ -105,17 +107,27 @@ export default function VoteResults() {
   const title = BATTLE_TITLES[battleKey] ?? `${battleKey.toUpperCase()} BATTLE`;
 
   const [votes, setVotes] = useState<VoteResult[]>([]);
-  const [stage, setStage] = useState<Stage>({ kind: "loading" });
+  const [stage, setStage] = useState<Stage>({ kind: "standby" });
   const [revealed, setRevealed] = useState<Set<number>>(new Set());
   const [runId, setRunId] = useState(0);
   const [readyRun, setReadyRun] = useState<number | null>(null); // 結果が取れて発表を始められる回
+  const [started, setStarted] = useState(false); // 「結果発表」ボタンが押されたか
 
-  // 結果を取る（R キーでやり直すときも取り直す）
+  const start = () => {
+    setStarted(true);
+    setRunId((n) => n + 1);
+  };
+
+  // ボタンが押されたら結果を取る（押した時点の票で発表する）
   useEffect(() => {
     let alive = true;
     setReadyRun(null);
-    setStage({ kind: "loading" });
     setRevealed(new Set());
+    if (!started) {
+      setStage({ kind: "standby" });
+      return;
+    }
+    setStage({ kind: "loading" });
     const load: Promise<VoteResult[]> = demo
       ? Promise.resolve(DEMO_VOTES)
       : fetch(`/api/vote-results?battle=${encodeURIComponent(battleKey)}`).then((res) => (res.ok ? res.json() : Promise.reject(res.status)));
@@ -135,7 +147,7 @@ export default function VoteResults() {
     return () => {
       alive = false;
     };
-  }, [battleKey, demo, runId]);
+  }, [battleKey, demo, runId, started]);
 
   const ranking = useMemo(() => computeRanking(votes), [votes]);
   const groupOf = useCallback((rank: number) => ranking.filter((r) => r.rank === rank), [ranking]);
@@ -167,7 +179,7 @@ export default function VoteResults() {
     };
   }, [readyRun, ranksToReveal]);
 
-  // F：全画面、R：やり直し
+  // F：全画面、R：待ち画面に戻る
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "f" || e.key === "F") {
@@ -176,7 +188,7 @@ export default function VoteResults() {
       }
       if (e.key === "r" || e.key === "R") {
         confetti.reset();
-        setRunId((n) => n + 1);
+        setStarted(false);
       }
     };
     window.addEventListener("keydown", onKey);
@@ -193,7 +205,7 @@ export default function VoteResults() {
 
       {/* 上のタイトル帯（イントロ以外でずっと出す） */}
       <AnimatePresence>
-        {stage.kind !== "intro" && stage.kind !== "loading" && (
+        {stage.kind !== "intro" && stage.kind !== "loading" && stage.kind !== "standby" && (
           <motion.div
             key="header"
             initial={{ opacity: 0, y: -20 }}
@@ -210,6 +222,8 @@ export default function VoteResults() {
       </AnimatePresence>
 
       <AnimatePresence mode="wait">
+        {stage.kind === "standby" && <Standby key="standby" title={title} onStart={start} />}
+
         {stage.kind === "loading" && (
           <motion.p key="loading" className="vr-status" animate={{ opacity: [0.3, 1, 0.3] }} transition={{ repeat: Infinity, duration: 1.6 }}>
             集計中…
@@ -218,7 +232,7 @@ export default function VoteResults() {
 
         {stage.kind === "error" && (
           <motion.p key="error" className="vr-status" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-            結果を取得できませんでした（R キーで再読み込み）
+            結果を取得できませんでした（R キーで待ち画面に戻り、もう一度ボタンを押してください）
           </motion.p>
         )}
 
@@ -262,6 +276,30 @@ export default function VoteResults() {
         )}
       </AnimatePresence>
     </div>
+  );
+}
+
+// ── 待ち画面：バトル名と「結果発表」ボタン。押すまで発表は始まらない ─────────────
+function Standby({ title, onStart }: { title: string; onStart: () => void }) {
+  return (
+    <motion.div className="vr-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, scale: 0.96 }} transition={{ duration: 0.6 }}>
+      <p className="vr-kicker" style={{ letterSpacing: "0.6em" }}>Nú Vol.1 — AUDIENCE VOTE</p>
+      <h1 className="vr-intro-title">{title}</h1>
+      <div className="vr-intro-line" />
+      <motion.button
+        type="button"
+        className="vr-start"
+        onClick={onStart}
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.8, delay: 0.3 }}
+        whileHover={{ scale: 1.04 }}
+        whileTap={{ scale: 0.97 }}
+      >
+        <span className="vr-start__ja">結果発表</span>
+        <span className="vr-start__en">SHOW RESULT</span>
+      </motion.button>
+    </motion.div>
   );
 }
 
@@ -571,6 +609,19 @@ const globalStyles = `
   .vr-intro-line { width: 46vw; height: 0.4vh; margin: 3.5vh 0; background: linear-gradient(90deg, transparent, ${CYAN}, transparent); }
   .vr-intro-result { margin: 0; font-weight: 700; font-size: 7vh; letter-spacing: 0.6em; color: ${FG}; padding-left: 0.6em; }
 
+  .vr-start {
+    margin-top: 2vh; padding: 2.6vh 6vw; display: flex; flex-direction: column; align-items: center; gap: 0.8vh;
+    background: rgba(109,228,245,0.08); color: ${FG}; border: 2px solid ${CYAN}; border-radius: 999px; cursor: pointer;
+    animation: vrStartPulse 2.2s ease-in-out infinite; outline: none;
+  }
+  .vr-start:hover { background: rgba(109,228,245,0.16); }
+  .vr-start__ja { font-family: 'Noto Sans JP', sans-serif; font-weight: 700; font-size: 6vh; letter-spacing: 0.3em; padding-left: 0.3em; line-height: 1.1; }
+  .vr-start__en { font-family: ${MONO}; font-size: 2vh; letter-spacing: 0.5em; padding-left: 0.5em; color: ${CYAN}; }
+  @keyframes vrStartPulse {
+    0%,100% { box-shadow: 0 0 30px rgba(109,228,245,0.3), inset 0 0 20px rgba(109,228,245,0.12); }
+    50% { box-shadow: 0 0 70px rgba(109,228,245,0.6), inset 0 0 30px rgba(109,228,245,0.25); }
+  }
+
   .vr-rank-label { margin: 0 0 3vh; font-weight: 800; font-size: 7vh; letter-spacing: 0.3em; padding-left: 0.3em; display: flex; align-items: center; gap: 2vw; }
   .vr-tie { font-family: ${MONO}; font-size: 2.4vh; letter-spacing: 0.3em; padding: 0.6vh 1.2vw; border: 1px solid currentColor; border-radius: 999px; }
   .vr-shuffle-wrap { height: 22vh; display: flex; align-items: center; justify-content: center; }
@@ -605,6 +656,6 @@ const globalStyles = `
   .vr-podium__rank { font-weight: 800; font-size: 8vh; letter-spacing: 0.08em; line-height: 1; }
 
   @media (prefers-reduced-motion: reduce) {
-    .vr-beam, .vr-wave, .vr-intro-title, .vr-podium__block--first { animation: none; }
+    .vr-beam, .vr-wave, .vr-intro-title, .vr-podium__block--first, .vr-start { animation: none; }
   }
 `;
