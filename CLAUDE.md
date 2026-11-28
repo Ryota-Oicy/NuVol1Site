@@ -34,13 +34,13 @@
 
 ## コードの地図
 - `src/main.tsx` 入口 → `src/app/App.tsx`（ページ本体。約63KB。パスが `/VoteResults` なら結果画面を出す）、`src/pages/VoteResults.tsx`（`/VoteResults?battle=<key>` の結果画面）
-- バトルのキー：`breakin`・`allgenre`・`final`（`App.tsx` の `BATTLES`。出場者は「番号. 名前」。breakin 7人・allgenre 8人は 2026-11-28 に本名入り、final は仮の BATTLER A〜D のまま（運営者から名前待ち）。投票画面の名前は大文字に変えずそのまま出す）
+- バトルのキー：`breakin`・`allgenre`・`final`（`App.tsx` の `BATTLES`。出場者は「番号. 名前」。breakin 7人・allgenre 8人は 2026-11-28 に実際の出場者名を入れた、final は仮の BATTLER A〜D のまま（運営者から名前待ち）。投票画面の名前は大文字に変えずそのまま出す）
 - `api/votes.ts`（POST：投票の登録）、`api/vote-results.ts`（GET：`?battle=<key>` の集計）
 - `src/styles/`：`index.css` → `fonts.css`・`tailwind.css`（`tw-animate-css` を読み込む。消さない）・`theme.css`
 - Tailwind v4 は `src/**/*.{js,ts,jsx,tsx}` の文字列からクラスを生成する。ファイルを消すと CSS が変わる。
 
 ## 未完了の作業（済んだら消す）
-- [ ] **データベースのテスト投票を消す**（2026-11-19 運営者の決定）：votes テーブルに「BATTLER A」「BATTLER B」などのテストの票が入っている。サイトの更改が済むまでは確認用に残し、**更改が済んだら・イベント（11/28）の前に**必ず消す。消すのは運営者の確認を取ってから（戻せない操作）。
+- [x] データベースのテスト投票を消した（2026-11-28 運営者の承認。Supabase の SQL エディタで battler が「BATTLER 〜」の10件を削除し、3バトルとも集計が空になったことを確認）。
 - [x] サイトの更改：結果画面の作り直し（2026-11-19 本番に反映済み）。
 - [x] サイトの更改：タイムテーブル（行分け・ショー名・時刻）、料金の表記、CONTACT（2026-11-26 本番に反映。戻す先のタグ `prod-before-timetable-lines`）。
 - [ ] サイトの更改：ほかに直すところ（出場者の名前、1ページ目右上の Contact、NOTES の綴り「ACRIONS」「VELUE」など。運営者の指示待ち）。
