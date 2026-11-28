@@ -210,6 +210,8 @@ const BATTLES: Record<
       "6. とんとん",
       "7. うえぴー",
       "8. morumot",
+      "9. てつ",
+      "10. Shuzo",
     ],
   },
   final: {
